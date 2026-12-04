@@ -31,7 +31,7 @@
   "includes": [
     {
       "type": "page",
-      "name": "VictoriaLogs Drilldown",
+      "name": "Logs",
       "path": "/a/%PLUGIN_ID%/explore",
       "action": "datasources:explore",
       "addToNav": true,

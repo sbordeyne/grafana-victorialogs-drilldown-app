@@ -9,6 +9,22 @@ It is a port of [Grafana Logs Drilldown](https://github.com/grafana/logs-drilldo
 - Grafana 13.2 or later
 - The [VictoriaLogs datasource plugin](https://grafana.com/grafana/plugins/victoriametrics-logs-datasource/) (`victoriametrics-logs-datasource`), with at least one datasource configured
 
+## Show it as Drilldown > Logs
+
+Grafana only places its own apps in the Drilldown menu. Other apps can be moved there with `grafana.ini`. This shows the app as **Drilldown > Logs** and turns off Grafana Logs Drilldown, which needs Loki:
+
+```ini
+[navigation.app_standalone_pages]
+/a/sbordeyne-victorialogsdrilldown-app/explore = drilldown 2
+
+[plugins]
+disable_plugins = grafana-lokiexplore-app
+```
+
+The menu label comes from the page name in `plugin.json` (`Logs`). Keep `disable_plugins` out if you also use Loki: both apps then show under Drilldown.
+
+With the Helm chart, put these under `grafana.ini` in the values. Settings with an app id as key cannot be set with `GF_*` environment variables.
+
 ## How it works
 
 The UI still builds LogQL internally. A shim exposes each VictoriaLogs datasource with the Loki API the UI expects, and translates at the boundary.
