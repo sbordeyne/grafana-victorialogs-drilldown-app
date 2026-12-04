@@ -15,13 +15,13 @@ Grafana only places its own apps in the Drilldown menu. Other apps can be moved 
 
 ```ini
 [navigation.app_standalone_pages]
-/a/sbordeyne-victorialogsdrilldown-app/explore = drilldown 2
+/a/sbordeyne-victorialogsdrilldown-app = drilldown 2
 
 [plugins]
 disable_plugins = grafana-lokiexplore-app
 ```
 
-The menu label comes from the page name in `plugin.json` (`Logs`). Keep `disable_plugins` out if you also use Loki: both apps then show under Drilldown.
+The key must be the app root, not `/explore`: Grafana mounts a standalone page at its own path, and the app routes would not match. The menu label comes from the page name in `plugin.json` (`Logs`). Keep `disable_plugins` out if you also use Loki: both apps then show under Drilldown.
 
 With the Helm chart, put these under `grafana.ini` in the values. Settings with an app id as key cannot be set with `GF_*` environment variables.
 
