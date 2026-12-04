@@ -1,0 +1,27 @@
+services:
+  grafana:
+    user: root
+    container_name: 'sbordeyne-victorialogsdrilldown-app'
+
+    build:
+      context: .
+      args:
+        grafana_image: ${GRAFANA_IMAGE:-grafana}
+        grafana_repository: ${GRAFANA_REPOSITORY:-}
+        # Hand-edited: create-plugin has no migration for this default, keep it at the @grafana/ui version
+        grafana_version: ${GRAFANA_VERSION:-13.3.0}
+        development: ${DEVELOPMENT:-false}
+        anonymous_auth_enabled: ${ANONYMOUS_AUTH_ENABLED:-true}
+    ports:
+      - 3000:3000/tcp
+    volumes:
+      - ../dist:/var/lib/grafana/plugins/sbordeyne-victorialogsdrilldown-app
+      - ../provisioning:/etc/grafana/provisioning
+      - ..:/root/sbordeyne-victorialogsdrilldown-app
+
+    environment:
+      NODE_ENV: development
+      GF_LOG_FILTERS: plugin.sbordeyne-victorialogsdrilldown-app:debug
+      GF_LOG_LEVEL: debug
+      GF_DATAPROXY_LOGGING: 1
+      GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS: sbordeyne-victorialogsdrilldown-app

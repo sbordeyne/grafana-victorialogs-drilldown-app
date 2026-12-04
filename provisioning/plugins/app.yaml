@@ -1,0 +1,9 @@
+apiVersion: 1
+
+apps:
+  - type: 'sbordeyne-victorialogsdrilldown-app'
+    org_id: 1
+    org_name: 'Main Org.'
+    disabled: false
+    jsonData:
+      dataSource: victorialogs

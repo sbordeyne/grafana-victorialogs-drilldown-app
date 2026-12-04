@@ -1,0 +1,60 @@
+import React, { useEffect } from 'react';
+
+import { Navigate } from 'react-router-dom';
+
+import { hasPermission } from '@grafana/runtime';
+import { SceneApp, useSceneApp } from '@grafana/scenes';
+
+import { plugin } from '../module';
+import { makeEmbeddedPage, makeIndexPage, makeRedirectPage } from './Pages';
+import { useDefaultDatasourceUid } from 'services/initialDatasourceInfo';
+import { initializeMetadataService } from 'services/metadata';
+import { setVictoriaLogsAppSettings } from 'services/victorialogs/appSettings';
+
+const getSceneApp = () =>
+  new SceneApp({
+    pages: [makeIndexPage(), makeEmbeddedPage(), makeRedirectPage()],
+    urlSyncOptions: {
+      createBrowserHistorySteps: true,
+      updateUrlOnInit: true,
+    },
+  });
+
+function LogExplorationScene() {
+  const [isInitialized, setIsInitialized] = React.useState(false);
+
+  initializeMetadataService();
+
+  const scene = useSceneApp(getSceneApp);
+
+  useEffect(() => {
+    if (!isInitialized) {
+      setIsInitialized(true);
+    }
+  }, [scene, isInitialized]);
+
+  const canUseApp = hasPermission('sbordeyne-victorialogsdrilldown-app:read') || hasPermission('datasources:explore');
+  if (!canUseApp) {
+    return <Navigate to="/" replace />;
+  }
+
+  if (!isInitialized) {
+    return null;
+  }
+
+  return <scene.Component model={scene} />;
+}
+
+// Scene constructors read the default datasource synchronously, so resolve it first.
+function LogExplorationPage() {
+  setVictoriaLogsAppSettings(plugin.meta.jsonData);
+  const { isLoading } = useDefaultDatasourceUid(plugin.meta.jsonData?.dataSource, { preferLastUsed: true });
+
+  if (isLoading) {
+    return null;
+  }
+
+  return <LogExplorationScene />;
+}
+
+export default LogExplorationPage;
