@@ -34,6 +34,26 @@ jobs:
       - run: pnpm run test:ci
       - run: pnpm run build
 
+      - name: Sign plugin
+        env:
+          GRAFANA_ACCESS_POLICY_TOKEN: ${{ secrets.GRAFANA_ACCESS_POLICY_TOKEN }}
+          # Comma-separated Grafana URLs: private signature for these instances; empty: community signature
+          ROOT_URLS: ${{ vars.GRAFANA_ROOT_URLS }}
+        run: |
+          if [ -z "$GRAFANA_ACCESS_POLICY_TOKEN" ]; then
+            echo "::warning::GRAFANA_ACCESS_POLICY_TOKEN is not set, the plugin is released unsigned"
+            echo "SIGNATURE=unsigned" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          if [ -n "$ROOT_URLS" ]; then
+            pnpm run sign --rootUrls "$ROOT_URLS"
+            echo "SIGNATURE=private, for $ROOT_URLS" >> "$GITHUB_ENV"
+          else
+            pnpm run sign
+            echo "SIGNATURE=community" >> "$GITHUB_ENV"
+          fi
+          test -f dist/MANIFEST.txt
+
       - name: Package plugin
         run: |
           # Grafana expects the plugin files inside a folder named after the plugin id
@@ -49,5 +69,6 @@ jobs:
         run: |
           # Release notes: the CHANGELOG section of this version
           awk -v v="## $VERSION" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md > notes.md
+          printf '\nSignature: %s\n' "$SIGNATURE" >> notes.md
           gh release create "$GITHUB_REF_NAME" "$ZIP" "$ZIP.sha1" \
             --title "$GITHUB_REF_NAME" --notes-file notes.md

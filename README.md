@@ -11,7 +11,7 @@ It is a port of [Grafana Logs Drilldown](https://github.com/grafana/logs-drilldo
 
 ## Install
 
-Download the zip from the [latest release](https://github.com/sbordeyne/grafana-victorialogs-drilldown-app/releases/latest) and extract it into the Grafana plugins directory. The plugin is not signed, so allow it in `grafana.ini`:
+Download the zip from the [latest release](https://github.com/sbordeyne/grafana-victorialogs-drilldown-app/releases/latest) and extract it into the Grafana plugins directory. The release notes say whether the plugin is signed. If it is not, or if your Grafana URL is not in its private signature, allow it in `grafana.ini`:
 
 ```ini
 [plugins]
@@ -26,6 +26,15 @@ plugins:
 ```
 
 To release a new version: bump `version` in `package.json`, add a `CHANGELOG.md` section, then push a `vX.Y.Z` tag.
+
+### Signing
+
+The release workflow signs the plugin when the `GRAFANA_ACCESS_POLICY_TOKEN` repository secret is set. Create the token on grafana.com, in the org whose slug is the plugin id prefix (`sbordeyne`), with the `plugins:write` scope.
+
+- Private signature: set the `GRAFANA_ROOT_URLS` repository variable to the comma-separated URLs of your Grafana instances (for example `https://grafana.example.com/`). Grafana only accepts the signature at these URLs.
+- Community signature: leave `GRAFANA_ROOT_URLS` empty. This only works once the plugin is approved in the Grafana plugin catalog.
+
+Without the token, the plugin is released unsigned.
 
 ## Show it as Drilldown > Logs
 
