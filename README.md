@@ -9,6 +9,24 @@ It is a port of [Grafana Logs Drilldown](https://github.com/grafana/logs-drilldo
 - Grafana 13.2 or later
 - The [VictoriaLogs datasource plugin](https://grafana.com/grafana/plugins/victoriametrics-logs-datasource/) (`victoriametrics-logs-datasource`), with at least one datasource configured
 
+## Install
+
+Download the zip from the [latest release](https://github.com/sbordeyne/grafana-victorialogs-drilldown-app/releases/latest) and extract it into the Grafana plugins directory. The plugin is not signed, so allow it in `grafana.ini`:
+
+```ini
+[plugins]
+allow_loading_unsigned_plugins = sbordeyne-victorialogsdrilldown-app
+```
+
+With the Helm chart, the plugin can be installed from the release URL:
+
+```yaml
+plugins:
+  - https://github.com/sbordeyne/grafana-victorialogs-drilldown-app/releases/download/v1.0.0/sbordeyne-victorialogsdrilldown-app-1.0.0.zip;sbordeyne-victorialogsdrilldown-app
+```
+
+To release a new version: bump `version` in `package.json`, add a `CHANGELOG.md` section, then push a `vX.Y.Z` tag.
+
 ## Show it as Drilldown > Logs
 
 Grafana only places its own apps in the Drilldown menu. Other apps can be moved there with `grafana.ini`. This shows the app as **Drilldown > Logs** and turns off Grafana Logs Drilldown, which needs Loki:

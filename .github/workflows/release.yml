@@ -1,0 +1,53 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      PLUGIN_ID: sbordeyne-victorialogsdrilldown-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Check tag matches package.json version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match package.json version $VERSION"
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - run: pnpm run typecheck
+      - run: pnpm run test:ci
+      - run: pnpm run build
+
+      - name: Package plugin
+        run: |
+          # Grafana expects the plugin files inside a folder named after the plugin id
+          mv dist "$PLUGIN_ID"
+          ZIP="$PLUGIN_ID-$VERSION.zip"
+          zip -qr "$ZIP" "$PLUGIN_ID"
+          sha1sum "$ZIP" > "$ZIP.sha1"
+          echo "ZIP=$ZIP" >> "$GITHUB_ENV"
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Release notes: the CHANGELOG section of this version
+          awk -v v="## $VERSION" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" "$ZIP" "$ZIP.sha1" \
+            --title "$GITHUB_REF_NAME" --notes-file notes.md

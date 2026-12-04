@@ -1,6 +1,6 @@
 {
   "name": "sbordeyne-victorialogsdrilldown-app",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Queryless log exploration for VictoriaLogs, ported from Grafana Logs Drilldown",
   "scripts": {
     "build": "rspack -c ./rspack.config.ts --env production",
