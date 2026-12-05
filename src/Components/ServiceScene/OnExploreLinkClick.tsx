@@ -41,7 +41,7 @@ export const onExploreLinkClick = (indexScene: IndexScene, expr?: string, open =
   const subUrl = config.appSubUrl ?? '';
   const link = urlUtil.renderUrl(`${subUrl}/explore`, { panes: exploreState, schemaVersion: 1 });
   if (open) {
-    window.open(link, '_blank');
+    window.open(link, '_blank', 'noopener,noreferrer');
   }
 
   return link;

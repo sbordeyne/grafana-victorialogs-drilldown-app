@@ -598,7 +598,7 @@ export class ServiceSelectionScene extends SceneObjectBase<ServiceSelectionScene
         { labels, fields, lineFilters },
         timeRange
       );
-      window.open(link, '_blank');
+      window.open(link, '_blank', 'noopener,noreferrer');
     };
 
     const goToLogLine = (log: LogRowModel) => {

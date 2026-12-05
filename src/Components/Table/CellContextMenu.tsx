@@ -149,11 +149,11 @@ export const CellContextMenu = (props: Props) => {
                 role="button"
                 tabIndex={0}
                 onClick={() => {
-                  window.open(link.href, '_blank');
+                  window.open(link.href, '_blank', 'noopener,noreferrer');
                 }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
-                    window.open(link.href, '_blank');
+                    window.open(link.href, '_blank', 'noopener,noreferrer');
                   }
                 }}
                 key={link.href}
