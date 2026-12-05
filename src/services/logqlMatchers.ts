@@ -271,7 +271,7 @@ function getStringFieldOperator(matcher: SyntaxNode) {
   return undefined;
 }
 
-function parseFields(query: string, context?: PluginExtensionPanelContext, lokiQuery?: LokiQuery) {
+function parseFields(query: string, context?: Pick<PluginExtensionPanelContext, 'data'>, lokiQuery?: LokiQuery) {
   const fields: FieldFilter[] = [];
   const dataFrame = context?.data?.series.find((frame) => frame.refId === lokiQuery?.refId);
   // We do not currently support "or" in Grafana Logs Drilldown, so grab the left hand side LabelFilter leaf nodes as this will be the first filter expression in a given pipeline stage
@@ -367,7 +367,7 @@ function parseFields(query: string, context?: PluginExtensionPanelContext, lokiQ
 
 export function getMatcherFromQuery(
   query: string,
-  context?: PluginExtensionPanelContext,
+  context?: Pick<PluginExtensionPanelContext, 'data'>,
   lokiQuery?: LokiQuery
 ): {
   fields?: FieldFilter[];

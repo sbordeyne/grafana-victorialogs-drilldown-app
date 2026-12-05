@@ -3,6 +3,7 @@ import { map as lodashMap } from 'lodash';
 
 import {
   CustomVariableModel,
+  type LogsSortOrder,
   PluginExtensionAddedLinkConfig,
   PluginExtensionPanelContext,
   PluginExtensionPoints,
@@ -10,6 +11,7 @@ import {
   getDefaultTimeRange,
 } from '@grafana/data';
 import { getTemplateSrv, locationService } from '@grafana/runtime';
+import type { DataQuery } from '@grafana/schema';
 
 import { escapeLabelValueInExactSelector, lokiSpecialRegexEscape } from './scenesMethods';
 import pluginJson from 'plugin.json';
@@ -185,7 +187,13 @@ export function setUrlParamsFromPatterns(patternFilters: PatternFilterType[], pa
 }
 
 const TRACES_TO_LOGS_FIELDS = ['log_line_contains_trace_id', 'log_line_contains_span_id'];
-export function contextToLink<T extends PluginExtensionPanelContext>(context?: T) {
+// sortOrder is only set by Grafana versions that pass it in the panel context.
+type LinkContext = Pick<PluginExtensionPanelContext, 'data' | 'scopedVars' | 'timeRange'> & {
+  sortOrder?: LogsSortOrder;
+  targets: Array<DataQuery | LokiQuery>;
+};
+
+export function contextToLink(context?: LinkContext) {
   if (!context || !context.targets) {
     return undefined;
   }
@@ -260,9 +268,7 @@ export function contextToLink<T extends PluginExtensionPanelContext>(context?: T
   if (patternFilters?.length) {
     params = setUrlParamsFromPatterns(patternFilters, params);
   }
-  // @ts-expect-error Requires Grafana 12.4
   if (context.sortOrder) {
-    // @ts-expect-error Requires Grafana 12.4
     params = appendUrlParameter(UrlParameters.SortOrder, JSON.stringify(context.sortOrder), params);
   }
 

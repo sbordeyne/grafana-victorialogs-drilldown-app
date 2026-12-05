@@ -112,7 +112,6 @@ export class LoadSearchScene extends SceneObjectBase<LoadSearchSceneState> {
                   uid: query.datasource?.uid,
                   type: 'loki',
                 },
-                // @ts-expect-error
                 expr: query.expr,
               },
             ],

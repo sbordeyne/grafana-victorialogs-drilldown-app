@@ -45,7 +45,12 @@ import pluginJson from 'plugin.json';
  * - Once all request groups have been executed, it will be done().
  */
 
-export function runShardSplitQuery(datasource: LokiDatasource, request: DataQueryRequest<LokiQuery>) {
+// runQuery is the Loki datasource's internal query method, which skips query splitting.
+export type ShardingDatasource = LokiDatasource & {
+  runQuery(request: DataQueryRequest<LokiQuery>): Observable<DataQueryResponse>;
+};
+
+export function runShardSplitQuery(datasource: ShardingDatasource, request: DataQueryRequest<LokiQuery>) {
   const queries = datasource
     .interpolateVariablesInQueries(request.targets, request.scopedVars)
     .filter((query) => query.expr)
@@ -58,7 +63,7 @@ export function runShardSplitQuery(datasource: LokiDatasource, request: DataQuer
 }
 
 function splitQueriesByStreamShard(
-  datasource: LokiDatasource,
+  datasource: ShardingDatasource,
   request: DataQueryRequest<LokiQuery>,
   splittingTargets: LokiQuery[]
 ) {
@@ -157,7 +162,6 @@ function splitQueriesByStreamShard(
       subRequest.requestId = `${request.requestId}_shard_${cycle}_${groupSize}`;
     }
 
-    // @ts-expect-error
     subquerySubscription = datasource.runQuery(subRequest).subscribe({
       complete: () => {
         if (retrying) {

@@ -142,8 +142,8 @@ export default function LogsJSONComponent({ model }: SceneComponentProps<JSONLog
     <div className={styles.panelChromeWrap}>
       {!error && (
         <>
-          {/* @ts-expect-error todo: fix this when https://github.com/grafana/grafana/issues/103486 is done*/}
           <PanelChrome
+            collapsible={false}
             padding={'none'}
             showMenuAlways={true}
             statusMessage={$data.state.data?.errors?.[0].message}

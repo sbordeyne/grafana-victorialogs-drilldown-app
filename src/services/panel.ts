@@ -124,8 +124,7 @@ export function setLabelSeriesOverrides(labels: string[], overrideConfig: FieldC
 
   // Setting __systemRef to hideSeriesFrom, allows the override to be changed by interacting with the viz
   const overrides = overrideConfig.build();
-  // @ts-expect-error
-  overrides[overrides.length - 1].__systemRef = 'hideSeriesFrom';
+  Object.assign(overrides[overrides.length - 1], { __systemRef: 'hideSeriesFrom' });
 }
 
 /**

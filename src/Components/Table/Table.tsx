@@ -309,7 +309,6 @@ export const Table = (props: Props) => {
 
       if (transformations.length > 0) {
         const transformedDataFrame: DataFrame[] = await lastValueFrom(
-          // @ts-ignore
           transformDataFrame(transformations, [logsFrame.raw])
         );
         const tableFrame = prepareTableFrame(transformedDataFrame[0]);

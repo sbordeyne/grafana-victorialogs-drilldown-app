@@ -52,7 +52,6 @@ export function LoadSearchModal({ onClose, sceneRef }: Props) {
               uid: selectedSearch?.dsUid,
               type: 'loki',
             },
-            // @ts-expect-error
             expr: selectedSearch.query,
           },
         ],

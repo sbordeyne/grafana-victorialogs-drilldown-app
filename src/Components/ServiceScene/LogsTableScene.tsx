@@ -311,8 +311,8 @@ export class LogsTableScene extends SceneObjectBase<LogsTableSceneState> {
       <div className={styles.panelWrapper}>
         {!error && (
           <>
-            {/* @ts-expect-error todo: fix this when https://github.com/grafana/grafana/issues/103486 is done*/}
             <PanelChrome
+              collapsible={false}
               loadingState={data?.state}
               title={t('components.table.logs-table-scene.title-logs', 'Logs')}
               menu={menu ? <menu.Component model={menu} /> : undefined}

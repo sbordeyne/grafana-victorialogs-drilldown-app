@@ -479,6 +479,9 @@ export const getAddToDashboardPayload = (model: PanelMenu) => {
 
   const panel: Panel = {
     ...request,
+    // DataQueryRequest allows null here, Panel does not
+    cacheTimeout: request?.cacheTimeout ?? undefined,
+    queryCachingTTL: request?.queryCachingTTL ?? undefined,
     type,
     title,
     targets: [{ refId: 'A', ...toVictoriaLogsTarget(expr, datasource, legendFormat) }],
@@ -486,8 +489,8 @@ export const getAddToDashboardPayload = (model: PanelMenu) => {
       type: VICTORIALOGS_DATASOURCE_TYPE,
       uid: datasource,
     },
-    // @ts-expect-error
-    fieldConfig: sourcePanel?.state.fieldConfig,
+    // @grafana/data types color.mode as string, @grafana/schema as FieldColorModeId
+    fieldConfig: sourcePanel?.state.fieldConfig as Panel['fieldConfig'],
     options: sourcePanel?.state.options,
   };
   return { panel, timeRange };
@@ -540,14 +543,18 @@ export const getCreateAlertPayload = (model: PanelMenu) => {
 
   const panel: Panel = {
     ...request,
+    // DataQueryRequest allows null here, Panel does not
+    cacheTimeout: request?.cacheTimeout ?? undefined,
+    queryCachingTTL: request?.queryCachingTTL ?? undefined,
+    type: 'timeseries',
     title: t('components.panels.panel-menu.get-create-alert-payload.panel.title.log-count-alert', 'Log count alert'),
     targets: [{ refId: 'A', ...toVictoriaLogsTarget(alertExpr, datasource) }],
     datasource: {
       type: VICTORIALOGS_DATASOURCE_TYPE,
       uid: datasource,
     },
-    // @ts-expect-error
-    fieldConfig: sourcePanel?.state.fieldConfig,
+    // @grafana/data types color.mode as string, @grafana/schema as FieldColorModeId
+    fieldConfig: sourcePanel?.state.fieldConfig as Panel['fieldConfig'],
     options: sourcePanel?.state.options,
   };
 
