@@ -1,5 +1,5 @@
 import { LogsSortOrder, toURLRange, urlUtil } from '@grafana/data';
-import { config } from '@grafana/runtime';
+import { config, locationService } from '@grafana/runtime';
 import { sceneGraph } from '@grafana/scenes';
 
 import { IndexScene } from 'Components/IndexScene/IndexScene';
@@ -48,7 +48,7 @@ export const onExploreLinkClick = (indexScene: IndexScene, expr?: string, open =
 };
 
 function getUrlColumns() {
-  const params = new URLSearchParams(window.location.search);
+  const params = locationService.getSearch();
   const urlColumns = params.get('urlColumns');
   if (urlColumns) {
     try {
