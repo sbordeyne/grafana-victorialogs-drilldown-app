@@ -25,7 +25,7 @@ plugins:
   - https://github.com/sbordeyne/grafana-victorialogs-drilldown-app/releases/download/v1.0.0/sbordeyne-victorialogsdrilldown-app-1.0.0.zip;sbordeyne-victorialogsdrilldown-app
 ```
 
-To release a new version: bump `version` in `package.json`, add a `CHANGELOG.md` section, then push a `vX.Y.Z` tag.
+Each change adds a changeset: `pnpm changeset`. To release a new version: run `pnpm changeset version` (bumps `package.json` and writes `CHANGELOG.md`), commit, then push a `vX.Y.Z` tag.
 
 ### Signing
 
