@@ -9,7 +9,6 @@ import { addShardingPlaceholderSelector, getSelectorForShardValues, interpolateS
 import { isValidQuery } from './logqlMatchers';
 import { LokiDatasource, LokiQuery } from './lokiQuery';
 import { MaxSeriesRegex } from 'Components/ServiceScene/Breakdowns/QueryErrorAlert';
-import pluginJson from 'plugin.json';
 
 /**
  * Query splitting by stream shards.
@@ -126,7 +125,6 @@ function splitQueriesByStreamShard(
 
       if (groupSize > 1) {
         groupSize = Math.floor(Math.sqrt(groupSize));
-        debug(`Possible time out, new group size ${groupSize}`);
         retrying = true;
         runNextRequest(subscriber, cycle, shards, groupSize);
         return true;
@@ -155,7 +153,6 @@ function splitQueriesByStreamShard(
     };
 
     const shardsToQuery = groupShardRequests(shards, cycle, groupSize);
-    debug(`Querying ${shardsToQuery.join(', ')}`);
     const subRequest = { ...request, targets: interpolateShardingSelector(splittingTargets, shardsToQuery) };
     // Request may not have a request id
     if (request.requestId) {
@@ -198,7 +195,6 @@ function splitQueriesByStreamShard(
           shards.length
         );
         if (nextGroupSize !== groupSize) {
-          debug(`New group size ${nextGroupSize}`);
         }
         try {
           mergedResponse = combineResponses(mergedResponse, partialResponse);
@@ -230,7 +226,6 @@ function splitQueriesByStreamShard(
     const selector = getSelectorForShardValues(splittingTargets[0].expr);
 
     if (!isValidQuery(selector)) {
-      debug(`Skipping invalid selector: ${selector}`);
       subscriber.complete();
       return;
     }
@@ -247,7 +242,6 @@ function splitQueriesByStreamShard(
           runNonSplitRequest(subscriber);
         } else {
           shards.sort((a, b) => b - a);
-          debug(`Querying ${shards.join(', ')} shards`);
           runNextRequest(subscriber, 0, shards, getInitialGroupSize(shards));
         }
       })
@@ -282,7 +276,6 @@ function updateGroupSizeFromResponse(response: DataQueryResponse, currentSize: n
 
   if (metaExecutionTime) {
     const executionTime = Math.round(metaExecutionTime.value);
-    debug(`${metaExecutionTime.value}`);
     // Positive scenarios
     if (executionTime <= 1) {
       return Math.floor(currentSize * 1.5);
@@ -342,13 +335,4 @@ export function maxSeriesReached(series: DataFrame[]) {
     (df) => df.meta?.notices?.length && df.meta?.notices.some((notice) => notice.text.match(noticesInclusion))
   );
   return frameWithNotice && Boolean(frameWithNotice.meta?.notices?.length);
-}
-
-// Enable to output debugging logs
-const DEBUG_ENABLED = Boolean(localStorage.getItem(`${pluginJson.id}.sharding_debug_enabled`));
-function debug(message: string) {
-  if (!DEBUG_ENABLED) {
-    return;
-  }
-  console.log(message);
 }

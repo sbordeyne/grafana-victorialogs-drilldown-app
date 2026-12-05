@@ -522,12 +522,6 @@ export function setPanelOption<K extends keyof PanelOptions, V extends PanelOpti
   localStorage.setItem(`${PANEL_OPTIONS_LOCALSTORAGE_KEY}.${option}`, value);
 }
 
-const EXPRESSION_BUILDER_DEBUG_LOCALSTORAGE_KEY = `${pluginJson.id}.expressionBuilder.debug`;
-export function getExpressionBuilderDebug() {
-  const value = localStorage.getItem(EXPRESSION_BUILDER_DEBUG_LOCALSTORAGE_KEY);
-  return !!value;
-}
-
 const SERVICE_SELECTION_PAGE_COUNT_KEY = `${pluginJson.id}.serviceSelection.pageCount`;
 
 export function getServiceSelectionPageCount(): number | undefined {

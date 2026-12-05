@@ -6,7 +6,6 @@ import { AdHocFilterWithLabels, sceneUtils } from '@grafana/scenes';
 import { FilterOp, FilterOpType, LabelFilterOp, NumericFilterOp } from './filterTypes';
 import { narrowFilterOperator } from './narrowing';
 import { isOperatorExclusive, isOperatorInclusive, isOperatorNumeric, isOperatorRegex } from './operatorHelpers';
-import { getExpressionBuilderDebug } from './store';
 import { getValueFromFieldsFilter } from './variableGetters';
 import { EMPTY_VARIABLE_VALUE, isAdHocFilterValueUserInput, stripAdHocFilterUserInputPrefix } from './variables';
 
@@ -18,11 +17,6 @@ type CombinedOperatorFilters = Record<Key, Value>;
 type OperatorFilters = Record<Key, Value[]>;
 
 interface Options {
-  /**
-   * Sets debug output
-   */
-  debug?: boolean;
-
   /**
    * Sets if the values are JSON encoded
    */
@@ -64,9 +58,6 @@ export class ExpressionBuilder {
   ) {
     this.filters = filters;
     this.options = options;
-    if (!this.options.debug) {
-      this.options.debug = getExpressionBuilderDebug();
-    }
   }
 
   /**
@@ -107,19 +98,6 @@ export class ExpressionBuilder {
       regexEqualFilters,
       regexNotEqualFilters,
     } = this.getCombinedLabelFilters();
-
-    if (this.options.debug) {
-      console.info('combined filters after merge', {
-        equalsFilters,
-        gteFilters,
-        gtFilters,
-        lteFilters,
-        ltFilters,
-        notEqualsFilters,
-        regexEqualFilters,
-        regexNotEqualFilters,
-      });
-    }
 
     const filtersString = this.buildLabelsLogQLFromFilters({
       equalsFilters,
@@ -262,26 +240,8 @@ export class ExpressionBuilder {
     allFilters.push(...this.buildFilter(gtFiltersStrings, NumericFilterOp.gt));
     allFilters.push(...this.buildFilter(gteFiltersStrings, NumericFilterOp.gte));
 
-    if (this.options.debug) {
-      console.info('combined filters after stringify', {
-        allFilters,
-        equalFiltersStrings,
-        gteFiltersStrings,
-        gtFiltersStrings,
-        lteFiltersStrings,
-        ltFiltersStrings,
-        notEqualsFiltersStrings,
-        regexEqualFiltersStrings,
-        regexNotEqualFiltersStrings,
-      });
-    }
-
     // Create the final output string by joining filters with filterSeparator char
     const allFiltersString = trim(this.combineValues(allFilters, `${this.options.filterSeparator ?? ','} `));
-
-    if (this.options.debug) {
-      console.info('DEBUG labels expr', { allFiltersString });
-    }
 
     return allFiltersString;
   }
@@ -330,15 +290,6 @@ export class ExpressionBuilder {
     lteFilters = this.combineFiltersValues(lte);
     gtFilters = this.combineFiltersValues(gt);
     gteFilters = this.combineFiltersValues(gte);
-
-    if (this.options.debug) {
-      console.info('combined filters', {
-        equalsFilters,
-        notEqualsFilters,
-        regexEqualFilters,
-        regexNotEqualFilters,
-      });
-    }
 
     if (this.options.joinMatchFilters) {
       // If we changed the operation, merge the values and remove the stale operator from the object
@@ -527,10 +478,6 @@ export class ExpressionBuilder {
           firstFilter.valueLabels ?? []
         );
         updatedOperatorAndEscapedValues[key] = { operator: currentOperator, values: [filterString] };
-
-        if (this.options.debug) {
-          console.info('single value filter', { filter: firstFilter, filterString });
-        }
       } else {
         const values = this.escapeFieldValues(key, filtersByKey, updatedOperator);
         if (updatedOperatorAndEscapedValues[key].operator === undefined) {
@@ -574,32 +521,15 @@ export class ExpressionBuilder {
     }
 
     if (value === EMPTY_VARIABLE_VALUE) {
-      if (this.options.debug) {
-        console.info('empty variable value, do not escape');
-      }
       // Don't encode empty value
       return value;
     }
 
     if (isUserInput) {
-      if (this.options.debug) {
-        console.info('ESCAPE: user input - exact selector', {
-          operator,
-          result: sceneUtils.escapeLabelValueInExactSelector(stripAdHocFilterUserInputPrefix(value)),
-          value,
-        });
-      }
       return sceneUtils.escapeLabelValueInExactSelector(stripAdHocFilterUserInputPrefix(value));
     }
     if (isOperatorRegex(operator)) {
-      if (this.options.debug) {
-        console.info('ESCAPE: regex selector', { operator, value });
-      }
       return sceneUtils.escapeLabelValueInRegexSelector(value);
-    }
-
-    if (this.options.debug) {
-      console.info('ESCAPE: exact selector', { operator, value });
     }
 
     return sceneUtils.escapeLabelValueInExactSelector(value);
@@ -616,9 +546,6 @@ export class ExpressionBuilder {
     }
 
     const filterString = `${key}${operator}${quoteChar}${rawValue}${quoteChar}`;
-    if (this.options.debug) {
-      console.info('buildDoubleQuotedFilter', { filter: { key, operator, value: rawValue }, filterString });
-    }
 
     return filterString;
   }

@@ -26,7 +26,6 @@ export const logger = {
 const attemptFaroInfo = (msg: string, context: LogContext) => {
   const faro = getFaro();
   if (!faro) {
-    console.log(msg, context);
     return;
   }
   try {
