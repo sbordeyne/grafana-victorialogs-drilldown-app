@@ -116,6 +116,15 @@ pnpm run server       # Grafana on http://localhost:3000
 
 Set `VICTORIALOGS_URL` to use another VictoriaLogs URL. Code specific to VictoriaLogs lives in `src/services/victorialogs/`.
 
+To refresh the plugin catalog screenshots, seed a local VictoriaLogs with synthetic logs, then capture them from the running Grafana (needs Google Chrome):
+
+```bash
+docker run -d -p 9428:9428 victoriametrics/victoria-logs
+python3 scripts/seed_demo_logs.py   # http://localhost:9428 by default
+pnpm run server
+node scripts/screenshot_plugin.mjs  # http://localhost:3000 by default, writes src/img/screenshots/
+```
+
 ## License
 
 AGPL-3.0, like the upstream project.
