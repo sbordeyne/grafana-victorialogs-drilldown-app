@@ -14,7 +14,12 @@
       "small": "img/logo.svg",
       "large": "img/logo.svg"
     },
-    "screenshots": [],
+    "screenshots": [
+      { "name": "Services overview", "path": "img/screenshots/landing.png" },
+      { "name": "Service logs", "path": "img/screenshots/logs.png" },
+      { "name": "Fields breakdown", "path": "img/screenshots/fields.png" },
+      { "name": "Log patterns", "path": "img/screenshots/patterns.png" }
+    ],
     "version": "%VERSION%",
     "updated": "%TODAY%",
     "links": [
