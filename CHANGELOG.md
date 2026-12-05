@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2
+
+### Patch Changes
+
+- de15541: Import `Navigate` from `react-router` (provided by Grafana) and drop `react-router-dom`, so the lockfile can resolve react-router to a patched v7 (GHSA-x8j4-g9rr-8j87).
+
 ## 1.0.1
 
 ### Patch Changes
