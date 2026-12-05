@@ -1,6 +1,6 @@
 {
   "name": "sbordeyne-victorialogsdrilldown-app",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Queryless log exploration for VictoriaLogs, ported from Grafana Logs Drilldown",
   "scripts": {
     "changeset": "changeset",
