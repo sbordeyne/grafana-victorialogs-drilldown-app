@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 
-import { Navigate } from 'react-router-dom';
+import { Navigate } from 'react-router';
 
 import { hasPermission } from '@grafana/runtime';
 import { SceneApp, useSceneApp } from '@grafana/scenes';

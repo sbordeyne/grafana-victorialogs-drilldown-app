@@ -38,10 +38,9 @@ allowBuilds:
   unrs-resolver: true
 
 overrides:
-  # Grafana externalizes React Router v6 until https://github.com/grafana/grafana/issues/129933 lands.
-  # v6.30.6 has no package fix for GHSA-wrjc-x8rr-h8h6; this browser plugin only uses static internal routes.
-  # GHSA-337j-9hxr-rhxg affects SSR hydration, which this browser plugin does not use.
-  'react-router@^6': ^6.30.6
+  # react-router is external: Grafana provides its own v6 at runtime and none of it is bundled.
+  # v7 here only serves types and tests, and has the fixes v6 lacks (GHSA-x8j4-g9rr-8j87 and others).
+  'react-router@>=6 <7.18.3': 7.18.7
   # Keep Grafana runtime and UI Faro consumers aligned with the plugin's tracing instance.
   '@grafana/faro-core': 2.15.0-alpha.0
   '@grafana/faro-web-sdk': 2.15.0-alpha.0
@@ -62,12 +61,3 @@ overrides:
   'tar@<8.0.2': ^8.0.2
   # i18next-pseudo uses i18next only for its compatible PostProcessorModule type.
   'i18next@^19': '26.4.2'
-
-# Defer React Router advisories until Grafana supports v7: https://github.com/grafana/grafana/issues/129933.
-auditConfig:
-  ignoreGhsas:
-    - GHSA-wrjc-x8rr-h8h6
-    - GHSA-337j-9hxr-rhxg
-    - GHSA-7m2v-44vx-v55w
-    # ReDoS in matchPath, fixed in v7 only; react-router is external, Grafana provides it at runtime.
-    - GHSA-x8j4-g9rr-8j87

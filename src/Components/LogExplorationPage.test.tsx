@@ -36,7 +36,7 @@ jest.mock('@grafana/runtime', () => ({
   hasPermission: jest.fn(),
 }));
 
-jest.mock('react-router-dom', () => ({
+jest.mock('react-router', () => ({
   Navigate: () => <div>redirected</div>,
 }));
 
